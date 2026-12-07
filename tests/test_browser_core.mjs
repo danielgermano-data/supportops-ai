@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {predict, search, citationCheck} from '../web/core.js';
+import {predict, search, citationIdsExist} from '../web/core.js';
 
 const meta=JSON.parse(await readFile(new URL('../web/model/model.json',import.meta.url),'utf8'));
 const bytes=await readFile(new URL('../web/model/weights.bin',import.meta.url));
@@ -17,7 +17,13 @@ test('BM25 retrieves the runbook for duplicate transactions in both languages',(
   assert.equal(search('duplicate transaction charged twice',docs)[0].id,'RB-03');
 });
 test('Unknown citations and absent citations are rejected',()=>{
-  assert.ok(citationCheck('Use o canal oficial [RB-01].',[docs[0]]));
-  assert.equal(citationCheck('Use o canal oficial [RB-99].',[docs[0]]),false);
-  assert.equal(citationCheck('Sem nenhuma fonte.',[docs[0]]),false);
+  assert.ok(citationIdsExist('Use o canal oficial [RB-01].',[docs[0]]));
+  assert.equal(citationIdsExist('Use o canal oficial [RB-99].',[docs[0]]),false);
+  assert.equal(citationIdsExist('Sem nenhuma fonte.',[docs[0]]),false);
+});
+
+test('Creative requests are rejected even with banking vocabulary',()=>{
+  for(const text of ['Tell me a joke about a credit card','Write a poem about my bank account','Conte uma piada sobre cartão']) {
+    const r=predict(text,meta,weights);assert.equal(r.accepted,false);assert.equal(r.reason,'unsupported_task');
+  }
 });
