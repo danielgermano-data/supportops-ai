@@ -7,6 +7,7 @@ export function tokenize(text) {
 export function predict(text, meta, values) {
   const clean = text.trim();
   if (clean.length < 3 || clean.length > 2000) throw new Error('Use de 3 a 2000 caracteres.');
+  if (/\b(joke|jokes|poem|poetry|story|stories|song|lyrics|recipe|recipes|piada|piadas|poema|historia|receita)\b/i.test(clean)) return {accepted:false, intent:null, reason:'unsupported_task', top:[]};
   const n = Object.keys(meta.vocabulary).length;
   const k = meta.classes.length;
   if (values.length !== k * n + k + n) throw new Error('Artefato de modelo inválido.');
@@ -53,7 +54,7 @@ export function search(query, docs, topK=3) {
   }).filter(doc => doc.score > 0).sort((a, b) => b.score - a.score).slice(0, topK);
 }
 
-export function citationCheck(answer, sources) {
+export function citationIdsExist(answer, sources) {
   const cited = [...answer.matchAll(/\[(RB-\d{2})\]/g)].map(m => m[1]);
   return cited.length > 0 && cited.every(id => sources.some(doc => doc.id === id));
 }

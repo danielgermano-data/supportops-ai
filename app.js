@@ -1,4 +1,4 @@
-import {predict, search, citationCheck} from './core.js';
+import {predict, search, citationIdsExist} from './core.js';
 const $ = id => document.getElementById(id);
 const percent = value => new Intl.NumberFormat('pt-BR',{style:'percent',minimumFractionDigits:1,maximumFractionDigits:1}).format(value);
 let meta, weights, docs, engine, currentSources = [];
@@ -83,7 +83,7 @@ $('generate').addEventListener('click',async()=>{
     if(typeof structured.answer!=='string'||!structured.answer.trim()||!Array.isArray(structured.citations))throw new Error('Resposta estruturada incompleta; revise as fontes.');
     const answer=structured.answer.trim()+'\n\nFontes selecionadas pelo modelo: '+[...new Set(structured.citations)].map(id=>`[${id}]`).join(' ');
     if(version!==requestVersion){$('ai-status').textContent='O chamado mudou durante a geração. Analise novamente para obter uma resposta correspondente.';return;}
-    if(!citationCheck(answer,context)){$('ai-status').textContent='A saída não passou na verificação de IDs das fontes. Não foi apresentada como resposta validada; revise na versão local.';return;}
+    if(!citationIdsExist(answer,context)){$('ai-status').textContent='A saída não passou na verificação de IDs das fontes. Não foi apresentada como resposta validada; revise na versão local.';return;}
     $('answer').textContent=answer;$('answer').hidden=false;$('ai-status').textContent='Geração concluída no dispositivo. IDs de fontes conferidos; o conteúdo ainda exige revisão humana.';
   }catch(error){$('ai-status').textContent='Não foi possível executar a IA neste dispositivo. A triagem permanece disponível. Detalhe: '+error.message;}
   finally{$('generate').disabled=false;}
@@ -93,7 +93,11 @@ $('local-agent').addEventListener('click',async()=>{
   const text=$('ticket').value.trim();const analyzed=analyze();if(!analyzed)return;const version=analyzed.version;
   $('local-agent').disabled=true;$('ai-status').textContent='Agente local em execução. Consultando modelo e ferramentas…';
   try{const r=await fetch('/api/agent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});const data=await r.json();if(!r.ok)throw new Error(data.detail||'Falha no agente local.');if(version!==requestVersion)return;
-    if(data.status!=='answered'){$('ai-status').textContent='O agente não completou os critérios de ferramentas e citações. Resultado retido para revisão.';return;}
+    if(!data.answer){$('ai-status').textContent='Sem resposta: tarefa fora do escopo ou execução incompleta.';return;}
+    if(data.status!=='answered'){
+      renderSources(data.sources);$('answer').textContent=data.answer;$('answer').hidden=false;
+      $('ai-status').textContent='Rascunho do agente: exige revisão humana de conteúdo e fontes. Não é uma resposta validada.';return;
+    }
     renderSources(data.sources);$('answer').textContent=data.answer;$('answer').hidden=false;$('ai-status').textContent=`Agente ${data.model}: ${data.trace.map(t=>t.tool).join(', ')}. Geração real local em ${data.latency_seconds}s. Revise o conteúdo.`;
   }catch(error){$('ai-status').textContent=error.message;}finally{$('local-agent').disabled=false;}
 });
