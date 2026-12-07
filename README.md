@@ -140,3 +140,17 @@ Em Linux/macOS, o equivalente é `git subtree split --prefix=web HEAD` e um push
 - Código e procedimentos autorais: MIT. Fonte Manrope: SIL OFL, preservada em `web/fonts/OFL.txt`. Modelos de terceiros mantêm suas próprias licenças.
 
 O projeto usa somente o dataset público atribuído acima e procedimentos fictícios autorais.
+
+
+### Revisao de confiabilidade
+
+Respostas geradas sao rascunhos com `status=needs_review`. O validador separa IDs
+existentes (`ids_valid`) de validacao do conteudo: um ID existente nunca torna
+`valid` verdadeiro. Nao ha verificador semantico automatico implementado.
+A interface permite inspecionar o rascunho e as fontes com aviso de revisao humana.
+Uma barreira conservadora recusa pedidos de piadas, poemas, historias e outras tarefas
+criativas mesmo com vocabulario bancario, em Python e JavaScript. Essa barreira nao e
+um detector geral de perguntas fora do dominio e pode recusar consultas legitimas;
+o limiar do classificador tampouco garante deteccao de todos esses casos.
+As metricas e os registros publicados anteriormente correspondem a execucoes historicas;
+nao representam uma nova execucao do LLM apos esta revisao.

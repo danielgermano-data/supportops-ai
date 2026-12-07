@@ -46,7 +46,9 @@ def test_lexical_search_has_grounded_sources():
 
 def test_citations_cannot_use_unknown_ids():
     sources = [{'id':'RB-03'}]
-    assert validate_answer('Verifique o status [RB-03].',sources)['valid']
+    result = validate_answer('Verifique o status [RB-03].',sources)
+    assert result['ids_valid']
+    assert not result['valid']
     assert not validate_answer('Estorno garantido [RB-99].',sources)['valid']
     assert not validate_answer('Uma resposta sem fonte.',sources)['valid']
 
@@ -72,3 +74,42 @@ def test_local_api_blocks_cross_origin_and_limits_requests():
         assert client.post('/api/classify',headers={'Origin':'https://example.com'},json={'text':'My card was stolen'}).status_code == 403
         statuses = [client.post('/api/classify',json={'text':'My card was stolen'}).status_code for _ in range(41)]
         assert statuses[-1] == 429
+
+
+@pytest.mark.parametrize('text', [
+    'Tell me a joke about a credit card',
+    'Write a poem about my bank account',
+    'Tell a story about a lost card',
+    'Conte uma piada sobre cartão de crédito',
+])
+def test_non_support_tasks_abstain(text):
+    result = predict(text)
+    assert result['accepted'] is False
+    assert result['reason'] == 'unsupported_task'
+
+
+def test_existing_source_id_does_not_validate_false_financial_claim():
+    result = validate_answer('Seu estorno de R$ 10000 está garantido em 24 horas [RB-03].',
+                             [{'id':'RB-03', 'text':'Não prometer estorno.'}])
+    assert result['ids_valid']
+    assert not result['valid']
+    assert result['reason'] == 'semantic_review_required'
+
+
+def test_agent_refuses_non_support_without_calling_model(monkeypatch):
+    from supportops.agent import run_agent
+    def unexpected(*args, **kwargs):
+        raise AssertionError('No model should be created for an unsupported task')
+    monkeypatch.setattr('supportops.agent.Ollama', unexpected)
+    result = run_agent('Tell me a joke about a credit card')
+    assert result['reason'] == 'unsupported_task'
+    assert result['status'] == 'needs_review'
+
+
+def test_missing_local_models_return_explicit_unavailable(monkeypatch):
+    from supportops.llm import ModelUnavailable
+    def unavailable(*args, **kwargs):
+        raise ModelUnavailable('Not installed')
+    monkeypatch.setattr('supportops.api.run_agent', unavailable)
+    with TestClient(app) as client:
+        assert client.post('/api/agent', json={'text':'My card was stolen'}).status_code == 503

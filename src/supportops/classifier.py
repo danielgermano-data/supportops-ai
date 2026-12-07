@@ -9,6 +9,12 @@ import numpy as np
 
 from .paths import WEB
 
+# A conservative task gate, not a general out-of-distribution detector.
+NON_SUPPORT = re.compile(
+    r"\b(joke|jokes|poem|poetry|story|stories|song|lyrics|recipe|recipes|piada|piadas|poema|historia|receita)\b",
+    re.IGNORECASE,
+)
+
 TOKEN = re.compile(r'(?u)\b\w\w+\b')
 
 
@@ -33,6 +39,8 @@ def load_model():
 
 def predict(text: str) -> dict:
     text = validate_text(text)
+    if NON_SUPPORT.search(text):
+        return {'intent': None, 'accepted': False, 'reason': 'unsupported_task', 'top': [], 'language': 'en'}
     meta, coef, bias, idf = load_model()
     words = TOKEN.findall(text.lower())
     terms = words + [' '.join(pair) for pair in zip(words, words[1:])]
