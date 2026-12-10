@@ -8,6 +8,19 @@ Projeto educacional de portfólio de **Daniel Germano**, desenvolvido com assist
 
 > O classificador foi treinado neste projeto. Os LLMs usados pelo RAG e pelo agente são pretreinados: **não houve treinamento nem fine-tuning de LLM**. A base de procedimentos é ilustrativa; nenhuma conta ou operação bancária é acessada.
 
+## Teste com dados públicos
+
+A inferência com os pesos distribuídos no projeto foi repetida nas **3.080 perguntas em inglês** do teste oficial BANKING77. O classificador aceitou 2.908, acertou 2.654 dessas e encaminhou 172 à revisão. A precisão entre as aceitas foi de **91,27%**. [Dataset BANKING77 da PolyAI](https://github.com/PolyAI-LDN/task-specific-datasets/tree/master/banking_data)
+
+O verificador baixa o split da PolyAI, confere seu SHA-256 e usa `predict` em cada pergunta, com o limiar do modelo publicado. As 77 intenções estão representadas. Trata-se de um benchmark público já usado no projeto. A medição cobre o classificador, sem reavaliar RAG, agente ou atendimento de produção. [Resultado da execução](validacao/resultado.json) · [Verificação no GitHub Actions](https://github.com/danielgermano-data/supportops-ai/actions/workflows/dados-publicos.yml)
+
+<details>
+<summary>Reproduzir com Python 3.12</summary>
+
+Instale as dependências com `python -m pip install "numpy>=2,<3"`. Na raiz do repositório, execute `python validacao/executar.py`.
+
+</details>
+
 ## O que funciona em cada modo
 
 | Componente | Demonstração online gratuita | Projeto local |
