@@ -22,6 +22,12 @@ test('Unknown citations and absent citations are rejected',()=>{
   assert.equal(citationIdsExist('Sem nenhuma fonte.',[docs[0]]),false);
 });
 
+test('An unrelated booking request has no matching banking procedure',()=>{
+  const query='Could you reserve the meeting room projector for Thursday?';
+  assert.equal(predict(query,meta,weights).accepted,false);
+  assert.deepEqual(search(query,docs),[]);
+});
+
 test('Creative requests are rejected even with banking vocabulary',()=>{
   for(const text of ['Tell me a joke about a credit card','Write a poem about my bank account','Conte uma piada sobre cartão']) {
     const r=predict(text,meta,weights);assert.equal(r.accepted,false);assert.equal(r.reason,'unsupported_task');

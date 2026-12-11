@@ -33,8 +33,18 @@ export function predict(text, meta, values) {
   return {accepted, intent:accepted ? top[0].intent : null, reason:accepted ? 'accepted' : 'low_score', top, threshold:meta.threshold};
 }
 
+// Function words shared by unrelated requests are not evidence for a procedure.
+const stopWords = new Set((
+  'a an the and or but is are was were be been do does did have has had can could would should ' +
+  'i my me your you we our it its this that these those how what to in on at of for from with as ' +
+  'o os a as um uma uns umas de do da dos das e ou em no na nos nas com por para ao aos ' +
+  'que como meu minha meus minhas eu voce voces se foi ser esta estao posso pode'
+).split(/\s+/));
+
 function searchTokens(text) {
-  return tokenize(text.normalize('NFD').replace(/\p{M}/gu, '')).filter(term => !term.includes(' '));
+  return tokenize(text.normalize('NFD').replace(/\p{M}/gu, '')).filter(
+    term => !term.includes(' ') && !stopWords.has(term)
+  );
 }
 
 // BM25: a genuine lexical retrieval baseline, explicitly distinct from local embeddings.
