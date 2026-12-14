@@ -23,6 +23,8 @@ Instale as dependências com `python -m pip install "numpy>=2,<3"`. Na raiz do r
 
 ## O que funciona em cada modo
 
+O [guia de integração](docs/INTEGRACAO.md) mostra como consultar a fila de exemplo em PostgreSQL por MCP e como enviar um chamado pelo webhook do n8n. Inclui o contrato das ferramentas e os erros observados na avaliação da busca.
+
 | Componente | Demonstração online gratuita | Projeto local |
 |---|---|---|
 | Classificação em 77 intenções | Pesos reais executados no navegador | Mesmos pesos em Python |

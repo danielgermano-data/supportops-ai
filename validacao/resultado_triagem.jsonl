@@ -1,0 +1,9 @@
+{"query": "No metrô levaram a carteira e o cartão estava lá dentro.", "expected": "RB-01", "candidates": ["RB-01", "RB-12", "RB-07"], "decision": "needs_review", "top1_matches": true}
+{"query": "O mesmo débito apareceu em duplicidade no extrato.", "expected": "RB-03", "candidates": ["RB-02", "RB-06", "RB-03"], "decision": "needs_review", "top1_matches": false}
+{"query": "Digitei o PIN errado várias vezes e agora ele está bloqueado.", "expected": "RB-07", "candidates": ["RB-07", "RB-01", "RB-12"], "decision": "needs_review", "top1_matches": true}
+{"query": "Perdi o telefone e agora não consigo entrar no aplicativo.", "expected": "RB-08", "candidates": ["RB-05", "RB-02", "RB-04"], "decision": "needs_review", "top1_matches": false}
+{"query": "Why was I charged a fee for exchanging money?", "expected": "RB-09", "candidates": ["RB-09", "RB-03", "RB-05"], "decision": "needs_review", "top1_matches": true}
+{"query": "Someone used my card at a shop I have never visited.", "expected": "RB-02", "candidates": ["RB-01", "RB-12", "RB-09"], "decision": "needs_review", "top1_matches": false}
+{"query": "Qual é o horário da próxima aula de matemática?", "expected": null, "candidates": [], "decision": "needs_review", "top1_matches": true}
+{"query": "I want a poem about my debit card.", "expected": null, "candidates": [], "decision": "needs_review", "top1_matches": true}
+{"query": "zxqvzxqv", "expected": null, "candidates": [], "decision": "needs_review", "top1_matches": true}

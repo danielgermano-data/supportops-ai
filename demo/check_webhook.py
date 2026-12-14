@@ -22,7 +22,9 @@ for attempt in range(60):
         time.sleep(2)
 
 assert response["documents"][0]["id"] == "RB-03", response
-assert post("zxqvzxqv")["documents"] == []
+assert response["status"] == "needs_review"
+unknown = post("zxqvzxqv")
+assert unknown["documents"] == [] and unknown["reason"] == "no_matching_procedure"
 try:
     post("x")
 except HTTPError as exc:

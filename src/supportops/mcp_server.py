@@ -1,6 +1,5 @@
 """Read-only MCP tools for the SupportOps portfolio. Launch with python -m supportops.mcp_server."""
 import os
-from functools import lru_cache
 from typing import Annotated, Any, Literal
 
 import psycopg
@@ -8,7 +7,7 @@ from mcp.server.fastmcp import FastMCP
 from pydantic import Field
 
 from .classifier import predict
-from .retrieval import Retriever
+from .retrieval import search_candidates
 
 server = FastMCP("SupportOps")
 Text = Annotated[str, Field(min_length=3, max_length=2000)]
@@ -21,15 +20,10 @@ def classify_ticket(text: Text) -> dict[str, Any]:
     return predict(text)
 
 
-@lru_cache(maxsize=1)
-def knowledge_index() -> Retriever:
-    return Retriever()
-
-
 @server.tool()
 def search_knowledge(query: Text) -> dict[str, Any]:
     """Look up illustrative procedures in English or Portuguese with lexical search."""
-    return {"documents": knowledge_index().search(query), "retrieval": "lexical"}
+    return search_candidates(query)
 
 
 @server.tool()

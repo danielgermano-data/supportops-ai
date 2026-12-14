@@ -1,0 +1,7 @@
+{"query": "A loja confirmou o estorno, mas o reembolso ainda não caiu.", "expected": "RB-04", "candidates": ["RB-04", "RB-05", "RB-01"], "decision": "needs_review", "top1_matches": true}
+{"query": "O caixa eletrônico liberou um valor incorreto no saque.", "expected": "RB-10", "candidates": ["RB-10", "RB-02"], "decision": "needs_review", "top1_matches": true}
+{"query": "My transfer was declined yesterday.", "expected": "RB-06", "candidates": ["RB-06", "RB-05", "RB-10"], "decision": "needs_review", "top1_matches": true}
+{"query": "O pagamento com o cartão foi recusado no mercado.", "expected": "RB-12", "candidates": ["RB-12", "RB-01", "RB-07"], "decision": "needs_review", "top1_matches": true}
+{"query": "I need to verify my identity.", "expected": "RB-11", "candidates": ["RB-11", "RB-05"], "decision": "needs_review", "top1_matches": true}
+{"query": "What time is the next astronomy lecture?", "expected": null, "candidates": ["RB-07", "RB-04", "RB-08"], "decision": "needs_review", "top1_matches": false}
+{"query": "Escreva um poema sobre meu cartão.", "expected": null, "candidates": [], "decision": "needs_review", "top1_matches": true}

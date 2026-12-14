@@ -18,6 +18,12 @@ jobs:
       - run: python -m pip install -r requirements.lock -r requirements-integrations.txt
       - run: python -m pytest -q
       - run: npm test
+      - name: Reproduce the review and retrieval decisions
+        run: |
+          python validacao/avaliar_triagem.py > /tmp/triagem.jsonl
+          python validacao/avaliar_triagem.py consultas_variacao.json > /tmp/variacao.jsonl
+          diff -u validacao/resultado_triagem.jsonl /tmp/triagem.jsonl
+          diff -u validacao/resultado_variacao.jsonl /tmp/variacao.jsonl
       - name: Validate published artifacts
         run: python scripts/verify_artifacts.py
       # Live Ollama runs are deliberately separate; CI never pretends to run an LLM.

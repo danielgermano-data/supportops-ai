@@ -15,7 +15,7 @@ from .agent import run_agent, run_rag
 from .classifier import predict
 from .llm import ModelUnavailable
 from .paths import WEB
-from .retrieval import Retriever
+from .retrieval import search_candidates
 
 app = FastAPI(title='SupportOps AI', version='0.1.0')
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=['localhost', '127.0.0.1', 'testserver', 'supportops-api'])
@@ -65,7 +65,7 @@ def classify(body: Question):
 
 @app.post('/api/search')
 def search(body: Question):
-    return {'documents':Retriever().search(body.text),'retrieval':'lexical'}
+    return search_candidates(body.text)
 
 
 def invoke_model(fn, text):

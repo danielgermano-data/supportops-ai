@@ -1,0 +1,30 @@
+[
+  [
+    "A loja confirmou o estorno, mas o reembolso ainda não caiu.",
+    "RB-04"
+  ],
+  [
+    "O caixa eletrônico liberou um valor incorreto no saque.",
+    "RB-10"
+  ],
+  [
+    "My transfer was declined yesterday.",
+    "RB-06"
+  ],
+  [
+    "O pagamento com o cartão foi recusado no mercado.",
+    "RB-12"
+  ],
+  [
+    "I need to verify my identity.",
+    "RB-11"
+  ],
+  [
+    "What time is the next astronomy lecture?",
+    null
+  ],
+  [
+    "Escreva um poema sobre meu cartão.",
+    null
+  ]
+]

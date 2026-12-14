@@ -20,6 +20,14 @@ jobs:
           docker compose run --rm -T n8n import:workflow --input=/examples/triage.json
           docker compose run --rm -T n8n publish:workflow --id=SupportOpsTriage1
           docker compose up -d n8n
+      - name: Restore a demo backup into an empty database and compare rows
+        run: |
+          docker compose exec -T db pg_dump -U postgres -d supportops -n supportops_demo -Fc > "$RUNNER_TEMP/queues.dump"
+          docker compose exec -T db createdb -U postgres restore_check
+          docker compose exec -T db pg_restore --exit-on-error -U postgres -d restore_check < "$RUNNER_TEMP/queues.dump"
+          query="SELECT id, queue_id, status FROM supportops_demo.tickets ORDER BY id"
+          diff <(docker compose exec -T db psql -U postgres -d supportops -Atc "$query") <(docker compose exec -T db psql -U postgres -d restore_check -Atc "$query")
+          test "$(docker compose exec -T db psql -U postgres -d restore_check -Atc 'SELECT count(*) FROM supportops_demo.tickets')" = 5
       - name: Send synthetic tickets through the live webhook
         run: python demo/check_webhook.py
       - if: failure()

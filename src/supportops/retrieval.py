@@ -2,11 +2,18 @@ import hashlib
 import json
 
 import numpy as np
-from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS, TfidfVectorizer
 
-from .classifier import validate_text
+from .classifier import NON_SUPPORT, validate_text
 from .llm import Ollama
 from .paths import DATA, ARTIFACTS
+
+
+STOP_WORDS = sorted(ENGLISH_STOP_WORDS | set(
+    'a ao aos as ate com como da das de do dos e ele ela em essa esse esta estava eu foi '
+    'ha isso ja la mas me meu meus minha minhas na nas nem no nos o os ou para pela pelo '
+    'por pra qual que se sem seu sua um uma'.split()
+))
 
 
 class Retriever:
@@ -15,8 +22,11 @@ class Retriever:
         self.by_id = {d['id']: d for d in self.docs}
         self.semantic = semantic
         self.texts = [d['title'] + '\n' + d['text'] for d in self.docs]
-        self.vectorizer = TfidfVectorizer(ngram_range=(1, 2), strip_accents='unicode', sublinear_tf=True)
-        self.lexical = self.vectorizer.fit_transform(self.texts)
+        self.vectorizer = TfidfVectorizer(ngram_range=(1, 2), strip_accents='unicode',
+                                          stop_words=STOP_WORDS, sublinear_tf=True)
+        labels = [d['title'] + ' ' + ' '.join(d['intents']).replace('_', ' ') for d in self.docs]
+        self.lexical = self.vectorizer.fit_transform([text + ' ' + label for text, label in zip(self.texts, labels)])
+        self.label_vectors = self.vectorizer.transform(labels)
         if semantic:
             path = ARTIFACTS / 'knowledge_embeddings.npy'
             manifest_path = ARTIFACTS / 'index_manifest.json'
@@ -40,7 +50,16 @@ class Retriever:
             q /= np.linalg.norm(q)
             scores = self.vectors @ q
         else:
-            scores = (self.lexical @ self.vectorizer.transform([query]).T).toarray().ravel()
+            if NON_SUPPORT.search(query):
+                return []
+            terms = self.vectorizer.transform([query]).T
+            scores = ((self.lexical @ terms) + 0.5 * (self.label_vectors @ terms)).toarray().ravel() / 1.5
         # Semantic matches alone do not prove the question is answerable.
         order = scores.argsort()[::-1][:top_k]
         return [{'id': self.docs[i]['id'], 'title': self.docs[i]['title'], 'text': self.docs[i]['text'], 'score': round(float(scores[i]), 6), 'retrieval': 'semantic' if self.semantic else 'lexical'} for i in order if scores[i] > 0]
+
+
+def search_candidates(query):
+    documents = Retriever().search(query)
+    return {'documents': documents, 'retrieval': 'lexical', 'status': 'needs_review',
+            'reason': 'verify_relevance' if documents else 'no_matching_procedure'}
