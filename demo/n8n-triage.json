@@ -1,0 +1,64 @@
+{
+  "id": "SupportOpsTriage1",
+  "name": "SupportOps - procedimento por webhook",
+  "active": false,
+  "versionId": "4bcc4979-522a-44f0-b755-6bd1ae8b2934",
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none"
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "supportops-triagem",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "c3c0c740-b84a-43c6-9500-dba03a24aafa",
+      "name": "Receber chamado",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "b84bfe5b-c000-490d-84ef-a90d4637c701"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://supportops-api:8765/api/search",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ { text: $json.body.text } }}",
+        "options": {
+          "timeout": 5000
+        }
+      },
+      "id": "af84b96e-f834-407a-a796-00524993ac73",
+      "name": "Buscar procedimento",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Receber chamado": {
+      "main": [
+        [
+          {
+            "node": "Buscar procedimento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

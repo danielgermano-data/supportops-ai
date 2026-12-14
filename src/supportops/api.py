@@ -18,7 +18,7 @@ from .paths import WEB
 from .retrieval import Retriever
 
 app = FastAPI(title='SupportOps AI', version='0.1.0')
-app.add_middleware(TrustedHostMiddleware, allowed_hosts=['localhost', '127.0.0.1', 'testserver'])
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=['localhost', '127.0.0.1', 'testserver', 'supportops-api'])
 log = logging.getLogger('supportops')
 hits = defaultdict(deque)
 hits_lock = threading.Lock()

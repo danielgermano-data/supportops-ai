@@ -1,0 +1,28 @@
+name: Verify integrations
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start API and synthetic database
+        run: docker compose up --build --wait db supportops-api
+      - name: Exercise stdio tools with PostgreSQL and verify reader privileges
+        run: |
+          docker compose run --build --rm -T -v "$PWD/tests:/app/tests:ro" \
+            -e SUPPORTOPS_TEST_DSN=postgresql://supportops_reader:demo-read-only@db/supportops \
+            tools python -m pytest -q /app/tests/test_mcp.py
+      - name: Import and publish the example in n8n
+        run: |
+          docker compose run --rm -T n8n import:workflow --input=/examples/triage.json
+          docker compose run --rm -T n8n publish:workflow --id=SupportOpsTriage1
+          docker compose up -d n8n
+      - name: Send synthetic tickets through the live webhook
+        run: python demo/check_webhook.py
+      - if: failure()
+        run: docker compose logs --tail=80
+      - if: always()
+        run: docker compose --profile workflow down -v

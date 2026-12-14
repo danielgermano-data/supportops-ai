@@ -1,0 +1,38 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: supportops
+      POSTGRES_PASSWORD: demo-local-only
+    volumes:
+      - ./demo/queue.sql:/docker-entrypoint-initdb.d/queue.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d supportops"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  tools:
+    build: .
+    stdin_open: true
+    profiles: [mcp]
+    environment:
+      SUPPORTOPS_DEMO_DSN: postgresql://supportops_reader:demo-read-only@db/supportops
+    depends_on:
+      db:
+        condition: service_healthy
+  supportops-api:
+    build: .
+    command: ["python", "-m", "uvicorn", "supportops.api:app", "--host", "0.0.0.0", "--port", "8765"]
+    ports: ["127.0.0.1:8765:8765"]
+  n8n:
+    image: n8nio/n8n:2.50.11
+    profiles: [workflow]
+    ports: ["127.0.0.1:5678:5678"]
+    environment:
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_SECURE_COOKIE: "false"
+    volumes:
+      - workflow_state:/home/node/.n8n
+      - ./demo/n8n-triage.json:/examples/triage.json:ro
+volumes:
+  workflow_state:
