@@ -48,6 +48,10 @@ Para investigar uma falha, use `docker compose ps`, `docker compose logs --tail=
 
 ## Onde a busca erra
 
+### Como distinguir API indisponível de busca vazia
+
+Na demonstração, uma busca válida sem correspondência retorna HTTP 200 com uma lista vazia. Para testar uma falha de implantação, o CI mantém o n8n em execução, interrompe somente o serviço da API e envia um chamado válido. O teste exige um HTTP 5xx vindo do webhook. Em seguida reinicia a API e repete o teste de ponta a ponta, inclusive a verificação de RB-03. Esse ensaio acontece em um ambiente descartável do GitHub Actions. Acompanhe a etapa “Verify failure and recovery” no histórico de execuções.
+
 Foram definidos nove exemplos com gabarito antes da primeira execução e sete variações antes do ajuste. A avaliação mede o primeiro procedimento recuperado e, nas perguntas sem resposta, a ausência de candidatos. A autoria dos casos e do ajuste é a mesma. As variações são exemplos pequenos de portfólio, sem validação por atendentes independentes.
 
 | Bateria | Primeiro procedimento bancário correto | Fora de escopo sem candidatos |

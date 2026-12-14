@@ -30,6 +30,14 @@ jobs:
           test "$(docker compose exec -T db psql -U postgres -d restore_check -Atc 'SELECT count(*) FROM supportops_demo.tickets')" = 5
       - name: Send synthetic tickets through the live webhook
         run: python demo/check_webhook.py
+      - name: Verify failure and recovery of the API behind n8n
+        run: |
+          docker compose stop supportops-api
+          status=$(curl --silent --show-error --max-time 15 --output /tmp/supportops-outage.json --write-out '%{http_code}' -H 'Content-Type: application/json' --data '{"text":"cobranca duplicada"}' http://127.0.0.1:5678/webhook/supportops-triagem)
+          echo "HTTP from running n8n with stopped API = $status"
+          case "$status" in 5??) ;; *) exit 1 ;; esac
+          docker compose start supportops-api
+          python demo/check_webhook.py
       - if: failure()
         run: docker compose logs --tail=80
       - if: always()
